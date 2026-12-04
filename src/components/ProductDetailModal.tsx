@@ -26,7 +26,6 @@ export function ProductDetailModal({
   onAddToCart,
   onDirectCheckout,
 }: ProductDetailModalProps) {
-  const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [pkgSelections, setPkgSelections] = useState<Record<string, {color: string; size: string}>>({});
@@ -37,7 +36,6 @@ export function ProductDetailModal({
     if (!target) return;
     setQuantity(1);
     if (target.kind === 'product') {
-      setSelectedColor(target.product.colors[0]?.name ?? '');
       setSelectedSize(target.product.sizes.length === 1 ? target.product.sizes[0] : '');
       setPkgSelections({});
     } else {
@@ -52,7 +50,6 @@ export function ProductDetailModal({
         }
       }
       setPkgSelections(init);
-      setSelectedColor('');
       setSelectedSize('');
     }
   }, [target, productById]);
@@ -61,9 +58,9 @@ export function ProductDetailModal({
 
   if (target.kind === 'product') {
     const product = target.product;
-    const activeVariant =
-      product.colors.find((c) => c.name === selectedColor) ?? product.colors[0];
-    const canSubmit = Boolean(selectedColor && selectedSize);
+    const activeVariant = product.colors[0];
+    const isSunglasses = product.category === 'sunglasses';
+    const canSubmit = Boolean(selectedSize);
 
     const buildPayload = (): Omit<CartItem, 'id' | 'quantity'> => ({
       kind: 'product',
@@ -71,7 +68,7 @@ export function ProductDetailModal({
       name: product.name,
       image: activeVariant.image,
       basePrice3Days: product.price3Days,
-      color: selectedColor,
+      color: activeVariant.name,
       size: selectedSize,
     });
 
@@ -84,11 +81,15 @@ export function ProductDetailModal({
         maxWidthClass="max-w-3xl"
       >
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <div className="md:col-span-5 rounded-2xl overflow-hidden bg-cream-soft border border-border-soft aspect-[4/5]">
+          <div
+            className={`md:col-span-5 rounded-2xl overflow-hidden border border-border-soft aspect-[4/5] ${
+              isSunglasses ? 'bg-surface' : 'bg-cream-soft'
+            }`}
+          >
             <img
               src={activeVariant.image}
-              alt={`${product.name} warna ${activeVariant.name}`}
-              className="w-full h-full object-cover"
+              alt={product.name}
+              className={`w-full h-full ${isSunglasses ? 'object-contain p-5' : 'object-cover'}`}
             />
           </div>
 
@@ -109,37 +110,6 @@ export function ProductDetailModal({
                   <p className="text-base font-semibold text-navy">
                     {formatRupiah(calculateRentalPrice(product.price3Days, 7))}
                   </p>
-                </div>
-              </div>
-
-              {/* Color Selector */}
-              <div className="space-y-2">
-                <p className="text-xs font-semibold text-navy">
-                  Pilih Warna: <span className="font-normal text-ink-muted">{selectedColor}</span>
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {product.colors.map((c) => {
-                    const active = c.name === selectedColor;
-                    return (
-                      <button
-                        key={c.name}
-                        type="button"
-                        onClick={() => setSelectedColor(c.name)}
-                        aria-pressed={active}
-                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-navy text-cream border-navy'
-                            : 'bg-surface text-navy border-border-soft hover:bg-cream-soft'
-                        }`}
-                      >
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-navy/25"
-                          style={{backgroundColor: c.hex}}
-                        />
-                        {c.name}
-                      </button>
-                    );
-                  })}
                 </div>
               </div>
 
@@ -302,7 +272,7 @@ export function ProductDetailModal({
 
         <div className="flex items-center justify-between">
           <h3 className="font-display text-xl text-navy">
-            Atur Warna &amp; Ukuran Tiap Item ({bundleItems.length} Item)
+            Atur Ukuran Tiap Item ({bundleItems.length} Item)
           </h3>
           <button
             type="button"
@@ -320,19 +290,21 @@ export function ProductDetailModal({
               color: item.colors[0]?.name ?? '',
               size: item.sizes.length === 1 ? item.sizes[0] : '',
             };
-            const activeVariant =
-              item.colors.find((c) => c.name === current.color) ?? item.colors[0];
+            const activeVariant = item.colors[0];
+            const isSunglasses = item.category === 'sunglasses';
 
             return (
               <div
                 key={item.id}
-                className="rounded-2xl border border-border-soft bg-surface p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-4"
+                className="rounded-2xl border border-border-soft bg-surface p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
-                <div className="flex items-center gap-3.5 sm:w-56 shrink-0">
+                <div className="flex items-center gap-3.5 sm:w-64 shrink-0">
                   <img
                     src={activeVariant.image}
                     alt={item.name}
-                    className="w-16 h-20 rounded-xl object-cover bg-cream-soft border border-border-soft shrink-0"
+                    className={`w-16 h-20 rounded-xl border border-border-soft shrink-0 ${
+                      isSunglasses ? 'object-contain p-1.5 bg-surface' : 'object-cover bg-cream-soft'
+                    }`}
                   />
                   <div>
                     <p className="text-[11px] font-semibold text-ink-muted">
@@ -351,69 +323,33 @@ export function ProductDetailModal({
                   </div>
                 </div>
 
-                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Per-item Color */}
-                  <div>
-                    <p className="text-[11px] font-semibold text-navy mb-1.5">Warna</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.colors.map((c) => {
-                        const active = c.name === current.color;
-                        return (
-                          <button
-                            key={c.name}
-                            type="button"
-                            onClick={() =>
-                              setPkgSelections((prev) => ({
-                                ...prev,
-                                [item.id]: {...current, color: c.name},
-                              }))
-                            }
-                            aria-pressed={active}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${
-                              active
-                                ? 'bg-navy text-cream border-navy'
-                                : 'bg-cream-soft text-navy border-border-soft'
-                            }`}
-                          >
-                            <span
-                              className="w-3 h-3 rounded-full border border-navy/25"
-                              style={{backgroundColor: c.hex}}
-                            />
-                            {c.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Per-item Size */}
-                  <div>
-                    <p className="text-[11px] font-semibold text-navy mb-1.5">Ukuran</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {item.sizes.map((sz) => {
-                        const active = sz === current.size;
-                        return (
-                          <button
-                            key={sz}
-                            type="button"
-                            onClick={() =>
-                              setPkgSelections((prev) => ({
-                                ...prev,
-                                [item.id]: {...current, size: sz},
-                              }))
-                            }
-                            aria-pressed={active}
-                            className={`min-w-9 px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer ${
-                              active
-                                ? 'bg-navy text-cream border-navy'
-                                : 'bg-surface text-navy border-border-soft hover:bg-cream-soft'
-                            }`}
-                          >
-                            {sz}
-                          </button>
-                        );
-                      })}
-                    </div>
+                {/* Per-item Size */}
+                <div className="flex-1 sm:text-right">
+                  <p className="text-[11px] font-semibold text-navy mb-1.5 sm:text-right">Ukuran</p>
+                  <div className="flex flex-wrap sm:justify-end gap-1.5">
+                    {item.sizes.map((sz) => {
+                      const active = sz === current.size;
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() =>
+                            setPkgSelections((prev) => ({
+                              ...prev,
+                              [item.id]: {...(prev[item.id] ?? current), size: sz},
+                            }))
+                          }
+                          aria-pressed={active}
+                          className={`min-w-10 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                            active
+                              ? 'bg-navy text-cream border-navy'
+                              : 'bg-surface text-navy border-border-soft hover:bg-cream-soft'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>

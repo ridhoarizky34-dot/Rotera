@@ -1,4 +1,4 @@
-import {ArrowDown, Check, Sparkles} from 'lucide-react';
+import {ArrowDown, Check} from 'lucide-react';
 import {motion} from 'motion/react';
 import type {PackageBundle} from '../types/rotera';
 import {formatRupiah} from '../utils/pricing';
@@ -19,23 +19,17 @@ export function HeroSection({
   return (
     <section id="top" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left Navy Editorial Poster Panel matching Contoh */}
+        {/* Left Navy Editorial Poster Panel */}
         <motion.div
           initial={{opacity: 0, y: 12}}
           animate={{opacity: 1, y: 0}}
           transition={{duration: 0.45}}
-          className="lg:col-span-5 rounded-3xl bg-navy text-cream overflow-hidden flex flex-col justify-between relative shadow-lg"
+          className="lg:col-span-5 rounded-3xl bg-navy text-cream overflow-hidden flex flex-col justify-center relative shadow-lg"
         >
-          <div className="p-7 sm:p-9 space-y-5 relative z-10">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-display text-3xl sm:text-4xl text-surface tracking-tight">ROTERA.</p>
-                <p className="text-xs uppercase tracking-[0.22em] text-blue/90 mt-0.5">Fashion Rental</p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface/10 text-cream text-xs font-medium border border-white/15">
-                <Sparkles className="w-3.5 h-3.5 text-pink" />
-                3 & 7 Hari
-              </span>
+          <div className="p-7 sm:p-10 space-y-6 relative z-10">
+            <div>
+              <p className="font-display text-3xl sm:text-4xl text-surface tracking-tight">ROTERA.</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-blue/90 mt-0.5">Fashion Rental</p>
             </div>
 
             {/* Minimalist Hanger Icon from Contoh */}
@@ -77,30 +71,6 @@ export function HeroSection({
               >
                 Panduan Size
               </button>
-            </div>
-          </div>
-
-          {/* Decorative wave + rack photo at bottom */}
-          <div className="relative mt-2">
-            <svg
-              viewBox="0 0 400 32"
-              className="w-full h-6 text-cream/25 block"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M0 16 Q 100 0 200 16 T 400 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-            </svg>
-            <div className="h-44 sm:h-52 overflow-hidden">
-              <img
-                src="/src/assets/images/hero-rack.jpg"
-                alt="Rak koleksi busana dan tas kurasi ROTERA"
-                className="w-full h-full object-cover scale-[1.04]"
-              />
             </div>
           </div>
         </motion.div>

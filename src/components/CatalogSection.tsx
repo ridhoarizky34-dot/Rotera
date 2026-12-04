@@ -25,7 +25,6 @@ export function CatalogSection({
   onSelectPackage,
 }: CatalogSectionProps) {
   const [sortBy, setSortBy] = useState<'default' | 'price-asc' | 'price-desc'>('default');
-  const [activeSwatches, setActiveSwatches] = useState<Record<string, number>>({});
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -236,16 +235,16 @@ export function CatalogSection({
             <div className="pt-2">
               <h2 className="font-display text-2xl sm:text-3xl text-navy">Katalog Satuan ROTERA</h2>
               <p className="text-xs sm:text-sm text-ink-muted">
-                Klik warna untuk melihat variasi, lalu pilih size sebelum masuk keranjang atau bayar.
+                Pilih produk dan ukuran sebelum memasukkan ke keranjang atau langsung bayar.
               </p>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filteredProducts.map((product) => {
-              const activeIdx = activeSwatches[product.id] ?? 0;
-              const activeColor = product.colors[activeIdx] ?? product.colors[0];
+              const primaryVariant = product.colors[0];
               const isWishlisted = wishlist.includes(product.id);
+              const isSunglasses = product.category === 'sunglasses';
 
               return (
                 <article
@@ -253,7 +252,11 @@ export function CatalogSection({
                   className="group rounded-2xl bg-surface border border-border-soft p-3.5 flex flex-col justify-between hover:-translate-y-0.5 hover:border-navy/35 transition-all shadow-xs"
                 >
                   <div>
-                    <div className="relative rounded-xl overflow-hidden bg-cream-soft aspect-[4/5]">
+                    <div
+                      className={`relative rounded-xl overflow-hidden aspect-[4/5] ${
+                        isSunglasses ? 'bg-surface border border-border-soft/70' : 'bg-cream-soft'
+                      }`}
+                    >
                       <button
                         type="button"
                         onClick={() => onSelectProduct(product)}
@@ -261,9 +264,11 @@ export function CatalogSection({
                         aria-label={`Lihat detail ${product.name}`}
                       >
                         <img
-                          src={activeColor.image}
-                          alt={`${product.name} warna ${activeColor.name}`}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          src={primaryVariant.image}
+                          alt={product.name}
+                          className={`w-full h-full transition-transform duration-300 group-hover:scale-[1.03] ${
+                            isSunglasses ? 'object-contain p-4' : 'object-cover'
+                          }`}
                         />
                       </button>
 
@@ -295,36 +300,16 @@ export function CatalogSection({
                     </div>
                   </div>
 
-                  <div className="pt-3 px-1 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
+                  <div className="pt-3 px-1">
+                    <div className="flex items-center justify-between gap-2 pt-1">
                       <span className="inline-block px-3 py-1 rounded-full bg-cream text-navy text-xs sm:text-sm font-semibold">
                         {formatRupiah(product.price3Days)} / 3 hari
                       </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <div className="flex items-center gap-1.5" role="group" aria-label={`Pilihan warna ${product.name}`}>
-                        {product.colors.map((c, idx) => (
-                          <button
-                            key={c.name}
-                            type="button"
-                            onClick={() => setActiveSwatches((prev) => ({...prev, [product.id]: idx}))}
-                            aria-label={`Warna ${c.name}`}
-                            aria-pressed={idx === activeIdx}
-                            className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
-                              idx === activeIdx
-                                ? 'border-navy ring-2 ring-navy/30 scale-110'
-                                : 'border-navy/25 hover:scale-105'
-                            }`}
-                            style={{backgroundColor: c.hex}}
-                          />
-                        ))}
-                      </div>
 
                       <button
                         type="button"
                         onClick={() => onSelectProduct(product)}
-                        className="rounded-full bg-navy text-cream px-3.5 py-1.5 text-xs font-semibold hover:bg-navy-dark transition-colors cursor-pointer"
+                        className="rounded-full bg-navy text-cream px-3.5 py-1.5 text-xs font-semibold hover:bg-navy-dark transition-colors cursor-pointer shrink-0"
                       >
                         Pilih Size
                       </button>

@@ -74,14 +74,16 @@ export function OrdersModal({
                       <img
                         src={item.image}
                         alt={item.name}
-                        className="w-12 h-14 rounded-lg object-cover shrink-0 bg-cream-soft"
+                        className={`w-12 h-14 rounded-lg shrink-0 ${
+                          item.refId.startsWith('SG') ? 'object-contain p-1 bg-surface' : 'object-cover bg-cream-soft'
+                        }`}
                       />
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm text-navy truncate">{item.name}</p>
                         <p className="text-xs text-ink-muted">
                           {item.kind === 'package'
                             ? `Paketan (${item.packageSelections?.length ?? 0} item)`
-                            : `${item.color} · Size ${item.size}`}{' '}
+                            : `Size ${item.size}`}{' '}
                           × {item.quantity}
                         </p>
                       </div>

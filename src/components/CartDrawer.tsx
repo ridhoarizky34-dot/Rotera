@@ -58,7 +58,9 @@ export function CartDrawer({
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="w-20 h-24 rounded-xl object-cover bg-surface border border-border-soft shrink-0"
+                  className={`w-20 h-24 rounded-xl border border-border-soft shrink-0 ${
+                    item.refId.startsWith('SG') ? 'object-contain p-1.5 bg-surface' : 'object-cover bg-surface'
+                  }`}
                 />
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
@@ -80,17 +82,14 @@ export function CartDrawer({
 
                   {item.kind === 'product' ? (
                     <p className="text-xs text-ink-muted">
-                      Warna: <strong className="text-navy">{item.color}</strong> · Size:{' '}
-                      <strong className="text-navy">{item.size}</strong>
+                      Size: <strong className="text-navy">{item.size}</strong>
                     </p>
                   ) : (
                     <ul className="text-[11px] text-ink-muted space-y-0.5 bg-surface/80 rounded-xl p-2 border border-border-soft">
                       {item.packageSelections?.map((sel) => (
                         <li key={sel.productId} className="flex justify-between gap-2">
                           <span className="truncate">{sel.productName}</span>
-                          <span className="font-semibold text-navy shrink-0">
-                            {sel.color} · {sel.size}
-                          </span>
+                          <span className="font-semibold text-navy shrink-0">Size {sel.size}</span>
                         </li>
                       ))}
                     </ul>

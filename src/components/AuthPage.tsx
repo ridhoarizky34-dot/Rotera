@@ -85,8 +85,8 @@ export function AuthPage({onLoginEmail, onRegister, onLoginGoogle}: AuthPageProp
   return (
     <main className="min-h-screen bg-canvas flex items-center justify-center p-4 md:p-8">
       <div className="w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl border border-border-soft bg-surface grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Editorial Brand Panel matching Contoh poster */}
-        <section className="lg:col-span-5 bg-navy text-cream p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
+        {/* Left Editorial Brand Panel */}
+        <section className="lg:col-span-5 bg-navy text-cream p-8 md:p-10 flex flex-col justify-center relative overflow-hidden">
           <div className="relative z-10 space-y-6">
             <div>
               <p className="font-display text-4xl tracking-wide text-surface">ROTERA.</p>
@@ -112,14 +112,6 @@ export function AuthPage({onLoginEmail, onRegister, onLoginGoogle}: AuthPageProp
                 <span>Pembayaran Virtual Account BRI, BNI, BCA & Mandiri</span>
               </div>
             </div>
-          </div>
-
-          <div className="mt-8 rounded-2xl overflow-hidden border border-white/15 aspect-[16/10] bg-navy-dark relative z-10">
-            <img
-              src="/src/assets/images/hero-rack.jpg"
-              alt="Koleksi pakaian kurasi ROTERA"
-              className="w-full h-full object-cover scale-[1.04]"
-            />
           </div>
         </section>
 
