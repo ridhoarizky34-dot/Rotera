@@ -64,7 +64,8 @@ describe('ROTERA catalog & reference data integrity', () => {
     }
   });
 
-  it('includes exact Size Guide tables, 10 T&C points, 4 couriers, and strictly 4 VA banks', () => {
+  it('includes hero-rack editorial image, exact Size Guide tables, 10 T&C points, 4 couriers, and strictly 4 VA banks', () => {
+    expect(fs.existsSync(path.join(rootDir, 'src/assets/images/hero-rack.jpg'))).toBe(true);
     expect(SIZE_GUIDE_TOPS_DRESS.map((r) => r.size)).toEqual(['S', 'M', 'L', 'XL']);
     expect(SIZE_GUIDE_TOPS_DRESS[0]).toEqual({size: 'S', chest: '80–84 cm', waist: '64–68 cm'});
     expect(SIZE_GUIDE_BOTTOMS.map((r) => r.size)).toEqual(['S', 'M', 'L', 'XL']);

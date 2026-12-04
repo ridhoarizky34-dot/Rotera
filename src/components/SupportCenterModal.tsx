@@ -77,7 +77,9 @@ export function SupportCenterModal({
     const targetId = initialOrderId ?? orders.find((o) => o.status === 'paid')?.id ?? orders[0]?.id ?? '';
     setSelectedOrderId(targetId);
     setPriorityOrderId(targetId);
-  }, [open, initialTab, initialOrderId, orders]);
+    // Intentionally initialize tab/order only when opening Support Center or changing explicit target props.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialTab, initialOrderId]);
 
   const activeOrder = orders.find((o) => o.id === selectedOrderId) ?? orders[0];
   const simulatedLateFee = requestType === 'return' ? calculateLateFee(daysLate) : 0;

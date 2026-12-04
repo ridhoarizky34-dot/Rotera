@@ -97,7 +97,10 @@ export function CheckoutModal({
       setTermsAccepted(false);
       setShowFullTerms(false);
     }
-  }, [session, user]);
+    // Intentionally reset checkout form/step only when a new checkout session opens,
+    // not when placeOrder updates user contact metadata mid-session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
 
   if (!session) return null;
 
@@ -149,11 +152,14 @@ export function CheckoutModal({
   const handleSimulatePay = () => {
     if (!activeOrder) return;
     const confirmed = onConfirmPayment(activeOrder.id);
-    const nextOrder = confirmed ?? {...activeOrder, status: 'paid' as const};
-    setActiveOrder(nextOrder);
+    if (!confirmed) {
+      setFormError('Pembayaran tidak dapat dikonfirmasi untuk status pesanan saat ini.');
+      return;
+    }
+    setActiveOrder(confirmed);
     setStep('paid_done');
     onNotifyToast(
-      `Pembayaran Selesai! Pesanan #${nextOrder.id} via Virtual Account ${nextOrder.bank} telah dikonfirmasi.`,
+      `Pembayaran Selesai! Pesanan #${confirmed.id} via Virtual Account ${confirmed.bank} telah dikonfirmasi.`,
     );
   };
 

@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {DEMO_ACCOUNT, SEED_ORDERS} from '../data/seedOrders';
 import type {
   BankCode,
@@ -93,6 +93,103 @@ export function loadPersistedState(rawJson: string | null): RoteraPersistedState
   }
 }
 
+export interface PlaceOrderParams {
+  source: 'cart' | 'direct';
+  items: CartItem[];
+  duration: RentalDuration;
+  customerName: string;
+  customerPhone: string;
+  shippingAddress: string;
+  courier: CourierOption;
+  bank: BankCode;
+}
+
+export function applyPlaceOrder(
+  prev: RoteraPersistedState,
+  params: PlaceOrderParams,
+): {state: RoteraPersistedState; order: Order} {
+  const created = createOrder({
+    items: params.items,
+    duration: params.duration,
+    customerName: params.customerName,
+    customerPhone: params.customerPhone,
+    shippingAddress: params.shippingAddress,
+    courier: params.courier,
+    bank: params.bank,
+  });
+
+  return {
+    order: created,
+    state: {
+      ...prev,
+      cart: params.source === 'cart' ? [] : prev.cart,
+      orders: [created, ...prev.orders],
+      user: prev.user
+        ? {
+            ...prev.user,
+            name: created.customerName,
+            phone: created.customerPhone,
+            address: created.shippingAddress,
+          }
+        : prev.user,
+    },
+  };
+}
+
+export function applyConfirmPayment(
+  prev: RoteraPersistedState,
+  orderId: string,
+): {state: RoteraPersistedState; paidOrder?: Order} {
+  const {orders, paidOrder} = confirmOrderPayment(prev.orders, orderId);
+  if (!paidOrder) return {state: prev};
+
+  const notif: NotificationItem = {
+    id: `notif-pay-${Date.now()}`,
+    title: 'Pembayaran Selesai',
+    message: `Pembayaran Virtual Account ${paidOrder.bank} untuk pesanan #${paidOrder.id} sebesar ${formatRupiah(paidOrder.totalAmount)} telah selesai. Barang segera diproses via ${paidOrder.courier.name}.`,
+    createdAt: new Date().toISOString(),
+    read: false,
+    type: 'payment',
+    orderId: paidOrder.id,
+  };
+  return {
+    paidOrder,
+    state: {
+      ...prev,
+      orders,
+      notifications: [notif, ...prev.notifications],
+    },
+  };
+}
+
+export function applySubmitReturnRefund(
+  prev: RoteraPersistedState,
+  input: {orderId: string; type: 'return' | 'refund'; reason: string; method: string; daysLate: number},
+): {state: RoteraPersistedState; updatedOrder?: Order} {
+  const {orders, updatedOrder} = submitReturnOrRefund(prev.orders, input);
+  if (!updatedOrder) return {state: prev};
+  const notif: NotificationItem = {
+    id: `notif-ret-${Date.now()}`,
+    title: input.type === 'return' ? 'Pengembalian Dijadwalkan' : 'Pengajuan Refund Diterima',
+    message:
+      input.type === 'return'
+        ? `Pengembalian pesanan #${updatedOrder.id} (${input.method}) telah tercatat.${updatedOrder.returnRequest?.lateFee ? ` Estimasi denda keterlambatan: ${formatRupiah(updatedOrder.returnRequest.lateFee)}.` : ''}`
+        : `Pengajuan refund untuk pesanan #${updatedOrder.id} sedang diproses oleh tim ROTERA.`,
+    createdAt: new Date().toISOString(),
+    read: false,
+    type: 'return',
+    orderId: updatedOrder.id,
+  };
+  return {
+    updatedOrder,
+    state: {
+      ...prev,
+      orders,
+      notifications: [notif, ...prev.notifications],
+    },
+  };
+}
+
 export function useRoteraStore() {
   const [state, setState] = useState<RoteraPersistedState>(() => {
     if (typeof window === 'undefined') return createInitialState();
@@ -102,6 +199,8 @@ export function useRoteraStore() {
       return createInitialState();
     }
   });
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   useEffect(() => {
     try {
@@ -199,68 +298,19 @@ export function useRoteraStore() {
     });
   }, []);
 
-  const placeOrder = useCallback(
-    (params: {
-      source: 'cart' | 'direct';
-      items: CartItem[];
-      duration: RentalDuration;
-      customerName: string;
-      customerPhone: string;
-      shippingAddress: string;
-      courier: CourierOption;
-      bank: BankCode;
-    }): Order => {
-      const created = createOrder({
-        items: params.items,
-        duration: params.duration,
-        customerName: params.customerName,
-        customerPhone: params.customerPhone,
-        shippingAddress: params.shippingAddress,
-        courier: params.courier,
-        bank: params.bank,
-      });
-
-      setState((prev) => ({
-        ...prev,
-        cart: params.source === 'cart' ? [] : prev.cart,
-        orders: [created, ...prev.orders],
-        user: prev.user
-          ? {
-              ...prev.user,
-              name: created.customerName,
-              phone: created.customerPhone,
-              address: created.shippingAddress,
-            }
-          : prev.user,
-      }));
-      return created;
-    },
-    [],
-  );
+  const placeOrder = useCallback((params: PlaceOrderParams): Order => {
+    const res = applyPlaceOrder(stateRef.current, params);
+    stateRef.current = res.state;
+    setState(res.state);
+    return res.order;
+  }, []);
 
   const confirmPayment = useCallback((orderId: string): Order | undefined => {
-    let confirmed: Order | undefined;
-    setState((prev) => {
-      const {orders, paidOrder} = confirmOrderPayment(prev.orders, orderId);
-      confirmed = paidOrder;
-      if (!paidOrder) return prev;
-
-      const notif: NotificationItem = {
-        id: `notif-pay-${Date.now()}`,
-        title: 'Pembayaran Selesai',
-        message: `Pembayaran Virtual Account ${paidOrder.bank} untuk pesanan #${paidOrder.id} sebesar ${formatRupiah(paidOrder.totalAmount)} telah selesai. Barang segera diproses via ${paidOrder.courier.name}.`,
-        createdAt: new Date().toISOString(),
-        read: false,
-        type: 'payment',
-        orderId: paidOrder.id,
-      };
-      return {
-        ...prev,
-        orders,
-        notifications: [notif, ...prev.notifications],
-      };
-    });
-    return confirmed;
+    const res = applyConfirmPayment(stateRef.current, orderId);
+    if (!res.paidOrder) return undefined;
+    stateRef.current = res.state;
+    setState(res.state);
+    return res.paidOrder;
   }, []);
 
   const cancelOrder = useCallback((orderId: string) => {
@@ -272,27 +322,10 @@ export function useRoteraStore() {
 
   const submitReturnRefundRequest = useCallback(
     (input: {orderId: string; type: 'return' | 'refund'; reason: string; method: string; daysLate: number}) => {
-      setState((prev) => {
-        const {orders, updatedOrder} = submitReturnOrRefund(prev.orders, input);
-        if (!updatedOrder) return prev;
-        const notif: NotificationItem = {
-          id: `notif-ret-${Date.now()}`,
-          title: input.type === 'return' ? 'Pengembalian Dijadwalkan' : 'Pengajuan Refund Diterima',
-          message:
-            input.type === 'return'
-              ? `Pengembalian pesanan #${updatedOrder.id} (${input.method}) telah tercatat.${updatedOrder.returnRequest?.lateFee ? ` Estimasi denda keterlambatan: ${formatRupiah(updatedOrder.returnRequest.lateFee)}.` : ''}`
-              : `Pengajuan refund untuk pesanan #${updatedOrder.id} sedang diproses oleh tim ROTERA.`,
-          createdAt: new Date().toISOString(),
-          read: false,
-          type: 'return',
-          orderId: updatedOrder.id,
-        };
-        return {
-          ...prev,
-          orders,
-          notifications: [notif, ...prev.notifications],
-        };
-      });
+      const res = applySubmitReturnRefund(stateRef.current, input);
+      if (!res.updatedOrder) return;
+      stateRef.current = res.state;
+      setState(res.state);
     },
     [],
   );

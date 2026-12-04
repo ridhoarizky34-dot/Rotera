@@ -3,7 +3,13 @@ import {PRODUCTS} from '../src/data/catalog';
 import {PACKAGES} from '../src/data/packages';
 import {COURIER_OPTIONS} from '../src/data/reference';
 import {DEMO_ACCOUNT, SEED_ORDERS} from '../src/data/seedOrders';
-import {loadPersistedState} from '../src/state/useRoteraStore';
+import {
+  applyConfirmPayment,
+  applyPlaceOrder,
+  applySubmitReturnRefund,
+  createInitialState,
+  loadPersistedState,
+} from '../src/state/useRoteraStore';
 import {buildCartItemKey, isPackageSelectionComplete, upsertCartItem} from '../src/utils/cart';
 import {
   cancelUnpaidOrder,
@@ -180,5 +186,84 @@ describe('ROTERA checkout, VA payment, returns & support bot', () => {
     expect(fallback.user).toBeNull();
     expect(fallback.orders).toHaveLength(SEED_ORDERS.length);
     expect(fallback.cart).toEqual([]);
+  });
+
+  it('preserves existing cart on direct checkout, clears cart on cart checkout, and confirms VA payment cleanly', () => {
+    const existingCartItem = {
+      id: 'C01__Cream__M',
+      kind: 'product' as const,
+      refId: 'C01',
+      name: 'Wide Leg Pants',
+      image: '/src/assets/images/products/C01_1.jpg',
+      basePrice3Days: 55000,
+      quantity: 1,
+      color: 'Cream',
+      size: 'M',
+    };
+    const directItem = {
+      id: 'B01__Cream__M',
+      kind: 'product' as const,
+      refId: 'B01',
+      name: 'Ruffle Blouse',
+      image: '/src/assets/images/products/B01_1.jpg',
+      basePrice3Days: 45000,
+      quantity: 1,
+      color: 'Cream',
+      size: 'M',
+    };
+
+    const initial = {
+      ...createInitialState(),
+      user: DEMO_ACCOUNT,
+      cart: [existingCartItem],
+    };
+
+    // Direct checkout must preserve existing cart items
+    const directRes = applyPlaceOrder(initial, {
+      source: 'direct',
+      items: [directItem],
+      duration: 7,
+      customerName: DEMO_ACCOUNT.name,
+      customerPhone: DEMO_ACCOUNT.phone,
+      shippingAddress: DEMO_ACCOUNT.address,
+      courier: COURIER_OPTIONS[0],
+      bank: 'BCA',
+    });
+    expect(directRes.state.cart).toEqual([existingCartItem]);
+    expect(directRes.order.status).toBe('awaiting_payment');
+    expect(directRes.order.totalAmount).toBe(115000);
+
+    // Confirm VA payment returns paidOrder and adds unread payment notification
+    const payRes = applyConfirmPayment(directRes.state, directRes.order.id);
+    expect(payRes.paidOrder?.status).toBe('paid');
+    expect(payRes.state.notifications[0].title).toBe('Pembayaran Selesai');
+
+    // Confirming again on already-paid order returns undefined
+    const doublePayRes = applyConfirmPayment(payRes.state, directRes.order.id);
+    expect(doublePayRes.paidOrder).toBeUndefined();
+
+    // Return/refund transition via store helper
+    const retRes = applySubmitReturnRefund(payRes.state, {
+      orderId: directRes.order.id,
+      type: 'return',
+      reason: 'Selesai masa sewa',
+      method: 'Pick Up GoSend',
+      daysLate: 1,
+    });
+    expect(retRes.updatedOrder?.status).toBe('return_requested');
+    expect(retRes.updatedOrder?.returnRequest?.lateFee).toBe(10000);
+
+    // Cart checkout clears cart
+    const cartRes = applyPlaceOrder(retRes.state, {
+      source: 'cart',
+      items: [existingCartItem],
+      duration: 3,
+      customerName: DEMO_ACCOUNT.name,
+      customerPhone: DEMO_ACCOUNT.phone,
+      shippingAddress: DEMO_ACCOUNT.address,
+      courier: COURIER_OPTIONS[1],
+      bank: 'Mandiri',
+    });
+    expect(cartRes.state.cart).toEqual([]);
   });
 });
