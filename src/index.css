@@ -30,6 +30,17 @@
     font-family: "DM Serif Display", "Playfair Display", Georgia, serif;
   }
 
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgba(16, 43, 75, 0.48);
+    backdrop-filter: blur(4px);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
