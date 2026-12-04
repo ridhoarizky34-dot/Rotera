@@ -9,7 +9,7 @@ export function calculateRentalPrice(basePrice3Days: number, duration: RentalDur
   if (duration !== 3 && duration !== 7) {
     throw new Error(`Durasi sewa tidak valid: ${String(duration)}. Hanya tersedia 3 atau 7 hari.`);
   }
-  return duration === 7 ? basePrice3Days * 2 : basePrice3Days;
+  return duration === 7 ? Math.round((basePrice3Days * 7) / 3000) * 1000 : basePrice3Days;
 }
 
 export function calculateReturnDueDate(startDateIso: string, duration: RentalDuration): string {

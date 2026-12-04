@@ -27,9 +27,11 @@ import {
 import {generateDummyReply} from '../src/utils/supportBot';
 
 describe('ROTERA pricing & date rules', () => {
-  it('computes 3-day base and strict 2x 7-day rental prices', () => {
-    expect(calculateRentalPrice(45000, 3)).toBe(45000);
-    expect(calculateRentalPrice(45000, 7)).toBe(90000);
+  it('computes 3-day base and proportional 7-day (7/3) rental prices', () => {
+    expect(calculateRentalPrice(30000, 3)).toBe(30000);
+    expect(calculateRentalPrice(30000, 7)).toBe(70000);
+    expect(calculateRentalPrice(45000, 7)).toBe(105000);
+    expect(calculateRentalPrice(50000, 7)).toBe(117000);
     expect(() => calculateRentalPrice(45000, 5 as never)).toThrow();
   });
 
@@ -124,10 +126,10 @@ describe('ROTERA checkout, VA payment, returns & support bot', () => {
     });
 
     expect(order.status).toBe('awaiting_payment');
-    expect(order.rentalSubtotal).toBe(90000);
+    expect(order.rentalSubtotal).toBe(105000);
     expect(order.shippingFee).toBe(25000);
     expect(order.depositFee).toBe(0);
-    expect(order.totalAmount).toBe(115000);
+    expect(order.totalAmount).toBe(130000);
     expect(order.returnDueDate).toBe('2026-12-11');
 
     // Cannot submit return/refund before payment
@@ -231,7 +233,7 @@ describe('ROTERA checkout, VA payment, returns & support bot', () => {
     });
     expect(directRes.state.cart).toEqual([existingCartItem]);
     expect(directRes.order.status).toBe('awaiting_payment');
-    expect(directRes.order.totalAmount).toBe(115000);
+    expect(directRes.order.totalAmount).toBe(130000);
 
     // Confirm VA payment returns paidOrder and adds unread payment notification
     const payRes = applyConfirmPayment(directRes.state, directRes.order.id);

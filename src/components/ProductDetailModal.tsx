@@ -106,7 +106,7 @@ export function ProductDetailModal({
                   </p>
                 </div>
                 <div className="rounded-xl bg-blue/45 p-3 border border-border-soft">
-                  <p className="text-[11px] text-ink-muted font-medium">Sewa 7 Hari (2×)</p>
+                  <p className="text-[11px] text-ink-muted font-medium">Sewa 7 Hari</p>
                   <p className="text-base font-semibold text-navy">
                     {formatRupiah(calculateRentalPrice(product.price3Days, 7))}
                   </p>
@@ -265,7 +265,7 @@ export function ProductDetailModal({
               {formatRupiah(pkg.price3Days)} / 3 hari
             </span>
             <span className="text-xs text-ink-muted">
-              {formatRupiah(pkg.price3Days * 2)} / 7 hari
+              {formatRupiah(calculateRentalPrice(pkg.price3Days, 7))} / 7 hari
             </span>
           </div>
         </div>

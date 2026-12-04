@@ -1,7 +1,7 @@
 import {ArrowDown, Check} from 'lucide-react';
 import {motion} from 'motion/react';
 import type {PackageBundle} from '../types/rotera';
-import {formatRupiah} from '../utils/pricing';
+import {calculateRentalPrice, formatRupiah} from '../utils/pricing';
 
 interface HeroSectionProps {
   featuredPackage: PackageBundle;
@@ -104,7 +104,7 @@ export function HeroSection({
                   {formatRupiah(featuredPackage.price3Days)} / 3 hari
                 </span>
                 <span className="text-xs text-ink-muted">
-                  atau {formatRupiah(featuredPackage.price3Days * 2)} / 7 hari · Size per item
+                  atau {formatRupiah(calculateRentalPrice(featuredPackage.price3Days, 7))} / 7 hari · Size per item
                 </span>
               </div>
 

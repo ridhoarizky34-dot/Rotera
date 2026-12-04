@@ -218,7 +218,7 @@ export function CheckoutModal({
                       <div>
                         <p className="font-semibold text-sm">{d} Hari Peminjaman</p>
                         <p className={`text-xs ${active ? 'text-blue/90' : 'text-ink-muted'}`}>
-                          {d === 3 ? 'Tarif dasar sewa' : 'Kelipatan 2× tarif 3 hari'} · Kembali{' '}
+                          {d === 3 ? 'Tarif dasar sewa (3 hari)' : 'Tarif proporsional 7 hari'} · Kembali{' '}
                           {formatDateId(calculateReturnDueDate(todayIso, d))}
                         </p>
                       </div>

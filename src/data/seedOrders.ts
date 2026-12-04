@@ -121,10 +121,10 @@ export const SEED_ORDERS: Order[] = [
     courier: COURIER_OPTIONS[1],
     bank: 'Mandiri',
     vaNumber: '8900881234560988',
-    rentalSubtotal: 390000,
+    rentalSubtotal: 455000,
     shippingFee: 12000,
     depositFee: 0,
-    totalAmount: 402000,
+    totalAmount: 467000,
     status: 'returned',
   },
 ];
